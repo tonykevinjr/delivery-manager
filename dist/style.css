@@ -231,3 +231,5 @@ html[data-theme=dark] .active-run-bar{background:#3b3429;color:#f1dfbf;border:1p
 html:has(body.has-return-reminder){scroll-padding-bottom:calc(var(--return-dock-height,90px) + var(--return-nav-height,0px) + 35px)}
 .has-return-reminder #completed-deliveries>summary{scroll-margin-bottom:calc(var(--return-dock-height,90px) + var(--return-nav-height,0px) + 35px)}
 @media(max-width:650px){.return-dock{bottom:calc(var(--return-nav-height,88px) + 8px);left:12px;right:12px;width:auto;transform:none;max-width:none;min-height:72px;margin:0;border-radius:16px;gap:9px;padding:10px 12px}.return-dock button{font-size:16px;padding:12px 18px}.return-dock strong{font-size:13px}.has-return-reminder .main{padding-bottom:calc(var(--return-nav-height,88px) + var(--return-dock-height,84px) + 60px)}}
+
+.catering-label-reminder{padding:18px;margin:18px 0;border:2px solid #b37a46;border-radius:14px;background:#f3e2c4;color:#674022}.catering-label-reminder p{margin:8px 0 0}html[data-theme=dark] .catering-label-reminder{background:#493929;color:#f5ddb3;border-color:#bd9761}

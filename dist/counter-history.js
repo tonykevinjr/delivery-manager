@@ -1,0 +1,6 @@
+// History stays on the counter device, separately for each paired driver.
+export function seattleDay(value=new Date()){const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(d):'';}
+export function staleCounterOrder(d,at=Date.now()){const t=Date.parse(d.enteredAt);return Number.isFinite(t)&&at-t>86400000;}
+export function mergeCounterHistory(saved,view){const rows=new Map(saved.map(d=>[d.id,d]));for(const d of view||[]){if(rows.has(d.id)||d.dispatchId&&d.readOnly===false)rows.set(d.id,{...rows.get(d.id),...d});}return [...rows.values()];}
+export function completedOn(rows,day){return rows.filter(d=>d.status==='delivered'&&d.dispatchId&&seattleDay(d.completedAt||d.enteredAt)===day).sort((a,b)=>Date.parse(b.completedAt||b.enteredAt)-Date.parse(a.completedAt||a.enteredAt));}
+export function appendableBatches(rows){const groups=new Map();for(const d of rows)if(d.batchId){if(!groups.has(d.batchId))groups.set(d.batchId,[]);groups.get(d.batchId).push(d);}return [...groups.values()].filter(g=>g.every(d=>!d.readOnly&&!d.departedAt&&['pending','ready','queued'].includes(d.status)));}
