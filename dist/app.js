@@ -1,29 +1,29 @@
 let returnDockObserver=null;
-import {tipPeriod,dinnerTips,calculateOrderTips,addLateTip,editTicketTip,syncOrderTipTotals,tipCoverage,reviewTipPeriods} from './ticket-tips.js?v=0.25.0';
-import {heldForSchedule,setScheduleHold,recordDepartureOrder} from './workflow.js?v=0.25.0';
-import {cleanItems,itemsText,historicalItems,reportIssue,ISSUE_TYPES,operationalSummary,orderPlaced} from './order-care.js?v=0.25.0';
-import {dispatchConfig,createDispatchPair,pairingCode,disconnectDispatch,connectDispatchPush,dispatchCall,openDispatch,applyDispatch,dispatchSnapshot,sealDispatchView,reconcileDispatchColors} from './dispatch.js?v=0.25.0';
-import {elapsedSeconds,elapsedLabel,delayDue,DELAY_MESSAGE,calculateTips,newTipCalculator,tipCalculatorKey} from './shift-tools.js?v=0.25.0';
-import {updateOilSchedule,oilRecord,oilMileage,oilStatus,recordOilChange,recordOilMileage,oilEmailStatus,checkOilEmail,syncOilEmail} from './oil.js?v=0.25.0';
-import {batchName,ensureBatchNames,applyBatchPriorities,priorityBatchOrder,scheduledDueSoon} from './batch-priority.js?v=0.25.0';
-import {canUndoRunStart,undoRunStart,activeRunForShift,annotateFieldTest,runKind,normalizeRunKinds,detachBatchOrder,assignOrders,finishRunEarly,confirmPhotoException,deliveryNotes,directionsURL,providerName,mapProvider} from './workflow.js?v=0.25.0';
-import {loadLocations,locationFor,locationStatus,nearbyPairs,suggestedOrder} from './local-route.js?v=0.25.0';
-import {shareCateringPhotos} from './catering-share.js?v=0.25.0';
-import {cloudScanStatus,disableCloudScan,enableCloudScan} from './cloud-scan.js?v=0.25.0';
-import {doNotText,setAddressPreference,mergeOrders,moveOrderToBatch,requireCateringPhotos,alcoholReturns,detailCSVRows} from './field-tools.js?v=0.25.0';
-import {storedPhoto} from './photo-tools.js?v=0.25.0';
-import {BUSINESS_DEFAULTS,validateBusinessInputs} from './business-model.js?v=0.25.0';
-import {costLab,scenarioCSVRows} from './cost-lab.js?v=0.25.0';
-import {COST_DEFAULTS,costComparison,validateCostInputs} from './cost-model.js?v=0.25.0';
-import {visualReports} from './report-charts.js?v=0.25.0';
-import {recordPreparation,recordTasks} from './analytics.js?v=0.25.0';
-import {notificationStatus,enableNotifications,disableNotifications,syncNotifications,testNotification} from './push.js?v=0.25.0';
-import {openTicketScanner} from './scanner-ui.js?v=0.25.0';
-import {applySettingsDefaults,DEFAULT_SETTINGS,cateringDefaults} from './config.js?v=0.25.0';
-import {VERSION,checkForUpdates,reloadLatest,registerUpdates} from './updates.js?v=0.25.0';
-import {createDemoData,ensureDemoCurrentShift,ensureDemoAnalytics} from './demo.js?v=0.25.0';
-import {openDB,read,save,updateStored} from './storage.js?v=0.25.0';
-import {miles,reimbursement,mikeReport,mapsURL,csvCell,validateBackup,validateOdometers,CUSTOMER_MESSAGE,seattleAddress,scheduledInstant,scheduledStats,periodRange,paginate,shiftEndState,purgeCustomers,appendBatchOrder,correctionReason,needsColdItemConfirmation,navigationAddress,changeDeliveryAddress,validateShiftMileage,runsByKind,requiredYesNo,deleteFinalizedShift,deleteFinalizedShifts,prioritizeOngoing,reportDateRange,completeRuns,awaitingReturn,endRun,formatPhone,addressKey,reminderDue,TASK_GROUPS,taskLabels} from './domain.js?v=0.25.0';
+import {tipPeriod,dinnerTips,calculateOrderTips,addLateTip,editTicketTip,syncOrderTipTotals,tipCoverage,reviewTipPeriods} from './ticket-tips.js?v=0.25.1';
+import {heldForSchedule,setScheduleHold,recordDepartureOrder} from './workflow.js?v=0.25.1';
+import {cleanItems,itemsText,historicalItems,reportIssue,ISSUE_TYPES,operationalSummary,orderPlaced} from './order-care.js?v=0.25.1';
+import {dispatchConfig,createDispatchPair,pairingCode,disconnectDispatch,connectDispatchPush,dispatchCall,openDispatch,applyDispatch,dispatchSnapshot,sealDispatchView,reconcileDispatchColors} from './dispatch.js?v=0.25.1';
+import {elapsedSeconds,elapsedLabel,delayDue,DELAY_MESSAGE,calculateTips,newTipCalculator,tipCalculatorKey} from './shift-tools.js?v=0.25.1';
+import {updateOilSchedule,oilRecord,oilMileage,oilStatus,recordOilChange,recordOilMileage,oilEmailStatus,checkOilEmail,syncOilEmail} from './oil.js?v=0.25.1';
+import {batchName,ensureBatchNames,applyBatchPriorities,priorityBatchOrder,scheduledDueSoon} from './batch-priority.js?v=0.25.1';
+import {canUndoRunStart,undoRunStart,activeRunForShift,annotateFieldTest,runKind,normalizeRunKinds,detachBatchOrder,assignOrders,finishRunEarly,confirmPhotoException,deliveryNotes,directionsURL,providerName,mapProvider} from './workflow.js?v=0.25.1';
+import {loadLocations,locationFor,locationStatus,nearbyPairs,suggestedOrder} from './local-route.js?v=0.25.1';
+import {shareCateringPhotos} from './catering-share.js?v=0.25.1';
+import {cloudScanStatus,disableCloudScan,enableCloudScan} from './cloud-scan.js?v=0.25.1';
+import {doNotText,setAddressPreference,mergeOrders,moveOrderToBatch,requireCateringPhotos,alcoholReturns,detailCSVRows} from './field-tools.js?v=0.25.1';
+import {storedPhoto} from './photo-tools.js?v=0.25.1';
+import {BUSINESS_DEFAULTS,validateBusinessInputs} from './business-model.js?v=0.25.1';
+import {costLab,scenarioCSVRows} from './cost-lab.js?v=0.25.1';
+import {COST_DEFAULTS,costComparison,validateCostInputs} from './cost-model.js?v=0.25.1';
+import {visualReports} from './report-charts.js?v=0.25.1';
+import {recordPreparation,recordTasks} from './analytics.js?v=0.25.1';
+import {notificationStatus,enableNotifications,disableNotifications,syncNotifications,testNotification} from './push.js?v=0.25.1';
+import {openTicketScanner} from './scanner-ui.js?v=0.25.1';
+import {applySettingsDefaults,DEFAULT_SETTINGS,cateringDefaults} from './config.js?v=0.25.1';
+import {VERSION,checkForUpdates,reloadLatest,registerUpdates,startDriverUpdateChecks} from './updates.js?v=0.25.1';
+import {createDemoData,ensureDemoCurrentShift,ensureDemoAnalytics} from './demo.js?v=0.25.1';
+import {openDB,read,save,updateStored} from './storage.js?v=0.25.1';
+import {miles,reimbursement,mikeReport,mapsURL,csvCell,validateBackup,validateOdometers,CUSTOMER_MESSAGE,seattleAddress,scheduledInstant,scheduledStats,periodRange,paginate,shiftEndState,purgeCustomers,appendBatchOrder,correctionReason,needsColdItemConfirmation,navigationAddress,changeDeliveryAddress,validateShiftMileage,runsByKind,requiredYesNo,deleteFinalizedShift,deleteFinalizedShifts,prioritizeOngoing,reportDateRange,completeRuns,awaitingReturn,endRun,formatPhone,addressKey,reminderDue,TASK_GROUPS,taskLabels} from './domain.js?v=0.25.1';
 const demoMode=new URLSearchParams(location.search).get('demo')==='1';
 let completedSectionOpen=false;try{completedSectionOpen=localStorage.getItem('dm-completed-section-'+(demoMode?'sample':'live'))==='open';}catch{}
 let reportPanel=demoMode&&new URLSearchParams(location.search).get('report')==='costs'?'costs':'charts',costAssumptions={...COST_DEFAULTS},businessAssumptions={...BUSINESS_DEFAULTS};
@@ -233,3 +233,11 @@ function tipCoverageText(shiftId){const c=tipCoverage(state,shiftId);return `${c
 
 function measureReturnDock(){const gate=$('#return-gate'),nav=$('.nav');if(!gate)return;const fixed=nav&&getComputedStyle(nav).position==='fixed';document.documentElement.style.setProperty('--return-nav-height',fixed?Math.ceil(nav.getBoundingClientRect().height)+'px':'0px');document.documentElement.style.setProperty('--return-dock-height',Math.ceil(gate.getBoundingClientRect().height)+'px');}
 addEventListener('resize',measureReturnDock);
+
+function requiredUpdatePrompt(retry){
+ dialog('Convey needs an update', '<p>A newer version is ready. Update Convey before continuing.</p><p>Your saved shifts and deliveries will stay on this phone.</p>',async()=>{if(await checkForUpdates())reloadLatest();else location.reload();},'Check for updates');
+ const modal=$('#modal');modal.querySelector('[data-close]').remove();modal.setAttribute('closedby','none');const preventCancel=e=>e.preventDefault(),preventEscape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}};modal.addEventListener('cancel',preventCancel);modal.addEventListener('keydown',preventEscape,true);modal.addEventListener('close',()=>{modal.removeAttribute('closedby');modal.removeEventListener('cancel',preventCancel);modal.removeEventListener('keydown',preventEscape,true);},{once:true});
+ const offline=()=>{if(!navigator.onLine){window.removeEventListener('offline',offline);modal.close();retry();}};
+ window.addEventListener('offline',offline,{once:true});modal.addEventListener('close',()=>window.removeEventListener('offline',offline),{once:true});
+}
+if(state)startDriverUpdateChecks({canPrompt:()=>!busy&&!dispatchBusy&&!settingsEditing&&!document.querySelector('dialog[open]')&&!(batchDraft?.stops?.length||batchDraft?.selectedIds?.length),prompt:requiredUpdatePrompt});

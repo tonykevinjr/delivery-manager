@@ -1,16 +1,16 @@
-import {seattleDay,staleCounterOrder,mergeCounterHistory,completedOn,appendableBatches} from './counter-history.js?v=0.25.0';
-import {VERSION,checkForUpdates,reloadLatest} from './updates.js?v=0.25.0';
-import {canCancelDispatched,finishedCounterOrder} from './dispatch-tools.js?v=0.25.0';
-import {bindCounterAwake} from './counter-tools.js?v=0.25.0';
-import {cleanItems,itemsText} from './order-care.js?v=0.25.0';
-import {driverScheduleCheck} from './driver-schedule.js?v=0.25.0';
-import {loadLocations,locationFor,locationStatus,suggestedOrder} from './local-route.js?v=0.25.0';
-import {directionsURL,providerName} from './workflow.js?v=0.25.0';
-import {navigationAddress} from './domain.js?v=0.25.0';
-import {savedManagerDrivers,rememberManagerDriver} from './manager-drivers.js?v=0.25.0';
-import {formatPhone,scheduledInstant} from './domain.js?v=0.25.0';
-import {parsePairingCode,dispatchCall,sealDispatch,openDispatchView} from './dispatch.js?v=0.25.0';
-import {openTicketScanner} from './scanner-ui.js?v=0.25.0';
+import {seattleDay,staleCounterOrder,mergeCounterHistory,completedOn,appendableBatches} from './counter-history.js?v=0.25.1';
+import {VERSION,checkForUpdates,reloadLatest} from './updates.js?v=0.25.1';
+import {canCancelDispatched,finishedCounterOrder} from './dispatch-tools.js?v=0.25.1';
+import {bindCounterAwake} from './counter-tools.js?v=0.25.1';
+import {cleanItems,itemsText} from './order-care.js?v=0.25.1';
+import {driverScheduleCheck} from './driver-schedule.js?v=0.25.1';
+import {loadLocations,locationFor,locationStatus,suggestedOrder} from './local-route.js?v=0.25.1';
+import {directionsURL,providerName} from './workflow.js?v=0.25.1';
+import {navigationAddress} from './domain.js?v=0.25.1';
+import {savedManagerDrivers,rememberManagerDriver} from './manager-drivers.js?v=0.25.1';
+import {formatPhone,scheduledInstant} from './domain.js?v=0.25.1';
+import {parsePairingCode,dispatchCall,sealDispatch,openDispatchView} from './dispatch.js?v=0.25.1';
+import {openTicketScanner} from './scanner-ui.js?v=0.25.1';
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key='delivery-manager-manager-v1';let config;try{config=JSON.parse(localStorage.getItem(key)||'null');}catch{}let draft,packet;try{draft=JSON.parse(localStorage.getItem('dm-manager-draft-'+config?.id)||'[]');packet=JSON.parse(localStorage.getItem('dm-manager-outbox-'+config?.id)||'null');}catch{draft=[];}let draftKind=localStorage.getItem('dm-manager-kind-'+config?.id)||'single';let error='',sending=false,statuses=[],driverView=null;let sentExpanded=new Map();let selectedSent=new Set(),dismissedRecommendations=new Set(),groupPending=false;let drivers=savedManagerDrivers(localStorage);if(config)config=drivers.find(c=>c.id===config.id)||config;
 let pairingReturnId=config?.id||null;
@@ -19,7 +19,7 @@ let managerTab=config?'new':'settings',pairStep=null,pairName='',pairCode='',com
 const persist=()=>{appendTarget?localStorage.setItem('convey-append-'+config.id,appendTarget):localStorage.removeItem('convey-append-'+config.id);localStorage.setItem('dm-manager-kind-'+config.id,draftKind);localStorage.setItem('dm-manager-draft-'+config.id,JSON.stringify(draft));packet?localStorage.setItem('dm-manager-outbox-'+config.id,JSON.stringify(packet)):localStorage.removeItem('dm-manager-outbox-'+config.id);};
 function render(){
  document.querySelectorAll('details[data-sent-group]').forEach(d=>sentExpanded.set(d.dataset.sentGroup,d.open));
- $('#manager').innerHTML=`<header class="dispatch-header"><img src="icon.svg" alt=""><h1>Convey <span>Dispatch</span></h1>${config?.mode==='test'?'<span class="dispatch-test">Test</span>':''}</header>
+ $('#manager').innerHTML=`<header class="dispatch-header"><img src="icon.svg" alt=""><h1>Convey <span>Dispatch</span></h1>${config?'<span class="dispatch-test">'+(config.mode==='test'?'Test':'Live')+'</span>':''}</header>
  ${managerTab!=='settings'&&drivers.length?driverChoice():''}
  <div class="dispatch-panel">${managerTab==='settings'?settingsPanel():managerTab==='complete'?completePanel():newPanel()}</div>
  ${error?`<div class="dispatch-error" role="alert"><p>${esc(error)}</p><button id="dismiss-error">Dismiss</button></div>`:''}
@@ -37,7 +37,7 @@ function render(){
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.splice(Number(b.dataset.remove),1);persist();render();});
  document.querySelectorAll('[data-up],[data-down]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.up??b.dataset.down),j=b.dataset.up!=null?i-1:i+1;[draft[i],draft[j]]=[draft[j],draft[i]];persist();render();});
 }
-function driverChoice(){return `<section class="dispatch-driver"><label for="dispatch-driver">Send orders to</label><select id="dispatch-driver" ${sending||draft.length||packet?'disabled':''}><option value="">Choose driver</option>${drivers.map(c=>`<option value="${esc(c.id)}" ${c.id===config?.id?'selected':''}>${esc(c.driverName||'Driver')}${c.mode==='test'?' · Test':''}</option>`).join('')}</select></section>`;}
+function driverChoice(){return `<section class="dispatch-driver"><label for="dispatch-driver">Send orders to</label><select id="dispatch-driver" ${sending||draft.length||packet?'disabled':''}><option value="">Choose driver</option>${drivers.map(c=>`<option value="${esc(c.id)}" ${c.id===config?.id?'selected':''}>${esc(c.driverName||'Driver')} · ${c.mode==='test'?'Test':'Live'}</option>`).join('')}</select></section>`;}
 function newPanel(){if(!config)return `<section class="card"><h2>Connect a driver first</h2><button class="dispatch-add" id="go-connect">Connect new driver</button></section>`;
  return `<button id="add-delivery" class="dispatch-add" ${sending||packet||draft.length?'disabled':''}><span aria-hidden="true">＋</span> Add Delivery</button>${draft.length||packet?draftPanel():''}${sentOrderView()}`;}
 function draftPanel(){return `<section class="card dispatch-draft"><div class="row"><h2>${appendTarget?'Add to existing batch':draftKind==='batch'?'Build your batch':'Review delivery'}</h2>${!packet?'<button id="discard-draft" class="link">Discard draft</button>':''}</div>${draft.map((d,i)=>`<div class="manager-stop"><div><strong>${i+1}. ${esc(d.name||'Delivery')}</strong><p>${esc(d.address)}</p>${d.scheduledAt?'<span class="badge scheduled">Scheduled</span>':''}</div><div>${!packet?`<button data-edit="${i}">Edit</button>${draftKind==='batch'?`<button data-up="${i}" aria-label="Move stop ${i+1} up" ${i===0?'disabled':''}>↑</button><button data-down="${i}" aria-label="Move stop ${i+1} down" ${i===draft.length-1?'disabled':''}>↓</button>`:''}<button data-remove="${i}">Remove</button>`:''}</div></div>`).join('')}${draft.length>1?`<div class="batch-route-actions"><button id="customize-draft-route" ${packet?'disabled':''}>Customize route</button><button id="view-draft-route">View route</button></div>`:''}${draftKind==='batch'?`<button id="add" ${packet||draft.length>=12?'disabled':''}>+ Add another order</button>`:''}<button id="send" class="primary dispatch-send" ${sending||!draft.length&&!packet?'disabled':''}>${sending?'Sending…':packet?'Retry send':'Send to '+esc(config.driverName||'driver')}</button>${packet?'<p role="status">Waiting for send confirmation. Retry won’t duplicate orders.</p>':''}</section>`;}
