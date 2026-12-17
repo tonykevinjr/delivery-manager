@@ -20,3 +20,17 @@
 .dispatch-date{display:block;border-top:1px solid #d4d8cc;padding-top:22px;margin-top:26px}.dispatch-date input{text-align:left;margin-top:10px}.dispatch-complete-row{border-top:1px solid #d4d8cc;padding:20px 0}.dispatch-complete-row summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}.dispatch-complete-row summary>span{font-size:17px;color:#637361}.item-lines{white-space:pre-wrap}.dispatch-error{padding:18px;background:#f5dfd2;border:1px solid #bd876c;border-radius:16px;margin-top:20px}.dispatch-error p{margin-top:0}
 .manager-page .dispatch-panel>.card>button,.manager-page .dispatch-panel>.card>.button-link{margin:8px 10px 8px 0}.manager-page .dispatch-panel>.card>small{display:block;margin-top:18px;color:#657261}.manager-page button:focus-visible,.manager-page a:focus-visible{outline:3px solid #ac792a;outline-offset:4px}
 @media(max-width:500px){.manager-main{padding:18px 14px calc(120px + env(safe-area-inset-bottom))}.dispatch-header{margin:12px 0 24px}.dispatch-header h1{font-size:25px}.manager-page .card{padding:19px}.manager-page dialog{padding:23px}.manager-page .manager-stop{display:block}.manager-stop>div+div{margin-top:12px}.dispatch-board>.row h2{font-size:22px}.dispatch-board>.row>button{padding:10px 14px}.dispatch-add{font-size:27px!important}.manager-page .batch-route-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.manager-page .batch-route-actions button{font-size:16px;padding:10px}.dispatch-tabs{gap:6px}.dispatch-tabs button{font-size:18px!important}.dispatch-header img{width:46px;height:46px}}
+
+.manager-page .dispatch-mark-ready {
+ display: block;
+ width: 100%;
+ min-height: 52px;
+ margin: 8px 0;
+ padding: 10px 16px;
+ background: #167044;
+ color: #fff;
+ border-color: #167044;
+ font-size: 1.1rem;
+ font-weight: 750;
+}
+.manager-page .dispatch-mark-ready:hover:enabled { background: #105937; }

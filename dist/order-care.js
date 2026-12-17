@@ -1,5 +1,11 @@
-import {addressKey} from './domain.js?v=0.25.1';
+import {addressKey} from './domain.js?v=0.25.2';
 export const ISSUE_TYPES=['Forgot item','Incorrect item','Damaged / spilled item','Other'];
+export function duplicateTicket(order,orders){
+ const ticketKey=value=>String(value??'').trim().replace(/^#\s*/,'').replace(/^0+(?=\d)/,'').toLowerCase();
+ const key=ticketKey(order.ticket);
+ return !!key&&orders.some(d=>(!order.id||d.id!==order.id)&&!['canceled','expired','rejected'].includes(d.status)&&ticketKey(d.ticket)===key);
+}
+
 export function cleanItems(value){if(typeof value==='string')return value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,60).map(name=>({name:name.slice(0,300),quantity:1}));if(!Array.isArray(value))return [];return value.slice(0,60).filter(x=>x&&typeof x.name==='string'&&x.name.trim()).map(x=>({name:x.name.trim().slice(0,300),quantity:Number.isFinite(Number(x.quantity))?Math.min(99,Math.max(1,Math.round(Number(x.quantity)))):1}));}
 export const itemsText=items=>cleanItems(items).map(x=>(x.quantity>1?x.quantity+' × ':'')+x.name).join('\n');
 export function orderPlaced(value,enteredAt){if(!value)return null;const time=Date.parse(value);if(!Number.isFinite(time)||time>Date.now()+60000||time>Date.parse(enteredAt||new Date().toISOString())+60000)throw Error('Order placed time must be a valid time before the order was added.');return new Date(time).toISOString();}
