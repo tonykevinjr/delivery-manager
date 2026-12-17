@@ -22,3 +22,9 @@ test('accepts explicit zero tip and validated order placement timestamps',()=>{
   assert.equal(cleanScanOutput({response:{ticket:'12',orderPlacedLocal:'2026-02-30T19:45'}}).orderPlacedLocal,undefined);
   assert.equal(cleanScanOutput({response:{ticket:'12',orderPlacedLocal:'2026-11-26T19:45',uncertain_fields:['orderPlacedLocal']}}).orderPlacedLocal,undefined);
 });
+
+test('returns explicit delivery instructions, including on isolated sections',()=>{
+ const scan=cleanScanOutput({response:{notes:' Leave at side door. ',otherNotes:'neighboring ticket'}});
+ assert.equal(scan.notes,'Leave at side door.');
+ assert.equal(scan.otherNotes,undefined);
+});

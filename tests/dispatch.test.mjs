@@ -19,21 +19,9 @@ test('upgrade fixes unfinished colors after a finished addition without recolori
 test('manager route updates keep orders, colors and readiness and change only full unstarted batch order',()=>{const state={shifts:[{id:'s',status:'active'}],deliveries:[],runs:[]};applyDispatch(state,{id:crypto.randomUUID()},payload,'test');const before=state.deliveries.map(d=>({id:d.id,color:d.dispatchColor,status:d.status})),command={version:1,action:'reorder',mode:'test',batchId:state.deliveries[0].batchId,deliveryIds:state.deliveries.map(d=>d.id).reverse()};const result=applyDispatch(state,{id:crypto.randomUUID()},command,'test');assert.equal(result.reordered,2);assert.deepEqual(state.deliveries.map(d=>({id:d.id,color:d.dispatchColor,status:d.status})),before);assert.deepEqual([...state.deliveries].sort((a,b)=>a.batchPosition-b.batchPosition).map(d=>d.id),command.deliveryIds);assert.ok(state.deliveries.every(d=>d.routeCustomized&&d.routeOrderSource==='manager'));assert.ok(applyDispatch(state,{id:crypto.randomUUID()},{...command,deliveryIds:[command.deliveryIds[0]]},'test').rejected);state.deliveries[0].status='active';assert.ok(applyDispatch(state,{id:crypto.randomUUID()},command,'test').rejected);});
 test('route commands round-trip authenticated encryption and cannot include duplicate order IDs',async()=>{const command={version:1,action:'reorder',mode:'test',batchId:'batch-test',deliveryIds:['a','b']},sealed=await sealDispatch(pair,command);assert.deepEqual(await openDispatch(pair,sealed),command);assert.throws(()=>cleanDispatch({...command,deliveryIds:['a','a']}));assert.throws(()=>cleanDispatch({...command,batchId:''}));});
 
-test('Dispatch can mark a driver-created order ready in the current shift only',()=>{
- const local={id:'driver-order',shiftId:'s',status:'pending',enteredAt:'2026-12-05T00:00:00Z'};
- const state={shifts:[{id:'s',status:'active'}],deliveries:[local,{...local,id:'old',shiftId:'last-shift'}],runs:[]};
- const sendReady=id=>applyDispatch(state,{id:crypto.randomUUID(),pairId:pair.id,allowedDispatchIds:[]},{version:1,mode:'test',action:'ready',deliveryIds:[id]},'test','2026-12-05T00:01:00Z');
- assert.ok(sendReady('old').rejected);
- state.runs.push({shiftId:'s',status:'active',deliveryIds:[local.id]});
- assert.ok(sendReady(local.id).rejected);
- state.runs.length=0;
- assert.equal(sendReady(local.id).ready,1);
- assert.equal(local.status,'ready');
- assert.equal(local.readySource,'dispatch-manual');
-});
-
 import {pendingDriverReceipts,dispatchRunProgress} from '../dist/dispatch.js';
 import {completeRuns,endRun} from '../dist/domain.js';
+import {duplicateTicket} from '../dist/order-care.js';
 
 test('transport import and driver confirmation are distinct and survive retry',()=>{
  const state={shifts:[{id:'s',status:'active'}],deliveries:[],runs:[]};
@@ -48,6 +36,19 @@ test('transport import and driver confirmation are distinct and survive retry',(
  assert.equal(applyDispatch(state,packet,payload,'test').duplicate,true);
  assert.equal(pendingDriverReceipts(state,pair.id).length,0);
  assert.ok(dispatchSnapshot(state,[packet.id]).orders.every(d=>d.driverConfirmedAt===at&&!d.awaitingDriverConfirmation));
+});
+
+test('Dispatch can mark a driver-created order ready in the current shift only',()=>{
+ const local={id:'driver-order',shiftId:'s',status:'pending',enteredAt:'2026-12-05T00:00:00Z'};
+ const state={shifts:[{id:'s',status:'active'}],deliveries:[local,{...local,id:'old',shiftId:'last-shift'}],runs:[]};
+ const sendReady=id=>applyDispatch(state,{id:crypto.randomUUID(),pairId:pair.id,allowedDispatchIds:[]},{version:1,mode:'test',action:'ready',deliveryIds:[id]},'test','2026-12-05T00:01:00Z');
+ assert.ok(sendReady('old').rejected);
+ state.runs.push({shiftId:'s',status:'active',deliveryIds:[local.id]});
+ assert.ok(sendReady(local.id).rejected);
+ state.runs.length=0;
+ assert.equal(sendReady(local.id).ready,1);
+ assert.equal(local.status,'ready');
+ assert.equal(local.readySource,'dispatch-manual');
 });
 
 test('run progress advances to returning automatically and clears on restaurant return',()=>{
@@ -69,4 +70,11 @@ test('run progress advances to returning automatically and clears on restaurant 
  assert.equal(dispatchRunProgress(state,shift).estimatedReturnAt,'2026-12-05T00:28:00.000Z');
  endRun(state,'2026-12-05T00:29:00Z');
  assert.deepEqual(dispatchRunProgress(state,shift),{phase:'restaurant'});
+});
+
+test('duplicate ticket warning includes unsaved drafts and respects ignored records',()=>{
+ assert.equal(duplicateTicket({ticket:'41'},[{ticket:'#0041'}]),true);
+ assert.equal(duplicateTicket({id:'same',ticket:'41'},[{id:'same',ticket:'41'}]),false);
+ assert.equal(duplicateTicket({ticket:'41'},[{ticket:'41',status:'canceled'}]),false);
+ assert.equal(duplicateTicket({ticket:''},[{ticket:''}]),false);
 });

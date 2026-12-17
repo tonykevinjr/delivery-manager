@@ -1,7 +1,7 @@
-import {savedManagerDrivers} from './manager-drivers.js?v=0.25.3';
-import {dispatchCall,openDispatchView} from './dispatch.js?v=0.25.3';
-import {csvCell} from './domain.js?v=0.25.3';
-import {bindCounterAwake} from './counter-tools.js?v=0.25.3';
+import {savedManagerDrivers} from './manager-drivers.js?v=0.25.4';
+import {dispatchCall,openDispatchView} from './dispatch.js?v=0.25.4';
+import {csvCell} from './domain.js?v=0.25.4';
+import {bindCounterAwake} from './counter-tools.js?v=0.25.4';
 const root=document.querySelector('#management'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const expandedOrders=new Set();
 const formatTime=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString():'not recorded';
