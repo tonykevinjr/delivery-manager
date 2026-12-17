@@ -31,3 +31,42 @@ test('Dispatch can mark a driver-created order ready in the current shift only',
  assert.equal(local.status,'ready');
  assert.equal(local.readySource,'dispatch-manual');
 });
+
+import {pendingDriverReceipts,dispatchRunProgress} from '../dist/dispatch.js';
+import {completeRuns,endRun} from '../dist/domain.js';
+
+test('transport import and driver confirmation are distinct and survive retry',()=>{
+ const state={shifts:[{id:'s',status:'active'}],deliveries:[],runs:[]};
+ const packet={id:'addition',pairId:pair.id};
+ applyDispatch(state,packet,payload,'test');
+ const waiting=pendingDriverReceipts(state,pair.id);
+ assert.equal(waiting.length,2);
+ assert.equal(pendingDriverReceipts(state,'another-pair').length,0);
+ assert.ok(dispatchSnapshot(state,[packet.id]).orders.every(d=>d.awaitingDriverConfirmation));
+ const at='2026-12-05T00:00:00.000Z';
+ for(const d of waiting)d.driverConfirmedAt=at;
+ assert.equal(applyDispatch(state,packet,payload,'test').duplicate,true);
+ assert.equal(pendingDriverReceipts(state,pair.id).length,0);
+ assert.ok(dispatchSnapshot(state,[packet.id]).orders.every(d=>d.driverConfirmedAt===at&&!d.awaitingDriverConfirmation));
+});
+
+test('run progress advances to returning automatically and clears on restaurant return',()=>{
+ const shift={id:'s',status:'active'};
+ const run={id:'r',shiftId:'s',startedAt:'2026-12-05T00:00:00Z',status:'active',deliveryIds:['one','two']};
+ const state={shifts:[shift],runs:[run],deliveries:[
+  {id:'one',shiftId:'s',status:'delivered',completedAt:'2026-12-05T00:10:00Z'},
+  {id:'two',shiftId:'s',status:'active'}
+ ]};
+ assert.deepEqual(dispatchRunProgress(state,shift),{phase:'delivering',stop:2,total:2,estimatedReturnAt:null});
+ state.deliveries[1].status='delivered';
+ state.deliveries[1].completedAt='2026-12-05T00:20:00Z';
+ completeRuns(state);
+ for(const minutes of [6,8,10])state.runs.push({
+  status:'returned',deliveryIds:['previous'],completedAt:'2026-12-04T00:00:00Z',
+  returnedAt:new Date(Date.UTC(2026,11,4,0,minutes)).toISOString()
+ });
+ assert.equal(dispatchRunProgress(state,shift).phase,'returning');
+ assert.equal(dispatchRunProgress(state,shift).estimatedReturnAt,'2026-12-05T00:28:00.000Z');
+ endRun(state,'2026-12-05T00:29:00Z');
+ assert.deepEqual(dispatchRunProgress(state,shift),{phase:'restaurant'});
+});

@@ -34,3 +34,6 @@
  font-weight: 750;
 }
 .manager-page .dispatch-mark-ready:hover:enabled { background: #105937; }
+
+.dispatch-progress{padding:.9rem 1rem;margin:.5rem 0;border:1px solid #8cbe9c;border-radius:14px;background:#e1f7e7;color:#173e28;font-weight:750}
+.dispatch-progress span{font-weight:500}

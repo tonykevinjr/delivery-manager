@@ -1,29 +1,29 @@
 let returnDockObserver=null;
-import {tipPeriod,dinnerTips,calculateOrderTips,addLateTip,editTicketTip,syncOrderTipTotals,tipCoverage,reviewTipPeriods} from './ticket-tips.js?v=0.25.2';
-import {heldForSchedule,setScheduleHold,recordDepartureOrder} from './workflow.js?v=0.25.2';
-import {cleanItems,itemsText,historicalItems,reportIssue,ISSUE_TYPES,operationalSummary,orderPlaced} from './order-care.js?v=0.25.2';
-import {dispatchConfig,createDispatchPair,pairingCode,disconnectDispatch,connectDispatchPush,dispatchCall,openDispatch,applyDispatch,dispatchSnapshot,sealDispatchView,reconcileDispatchColors} from './dispatch.js?v=0.25.2';
-import {elapsedSeconds,elapsedLabel,delayDue,DELAY_MESSAGE,calculateTips,newTipCalculator,tipCalculatorKey} from './shift-tools.js?v=0.25.2';
-import {updateOilSchedule,oilRecord,oilMileage,oilStatus,recordOilChange,recordOilMileage,oilEmailStatus,checkOilEmail,syncOilEmail} from './oil.js?v=0.25.2';
-import {batchName,ensureBatchNames,applyBatchPriorities,priorityBatchOrder,scheduledDueSoon} from './batch-priority.js?v=0.25.2';
-import {canUndoRunStart,undoRunStart,activeRunForShift,annotateFieldTest,runKind,normalizeRunKinds,detachBatchOrder,assignOrders,finishRunEarly,confirmPhotoException,deliveryNotes,directionsURL,providerName,mapProvider} from './workflow.js?v=0.25.2';
-import {loadLocations,locationFor,locationStatus,nearbyPairs,suggestedOrder} from './local-route.js?v=0.25.2';
-import {shareCateringPhotos} from './catering-share.js?v=0.25.2';
-import {cloudScanStatus,disableCloudScan,enableCloudScan} from './cloud-scan.js?v=0.25.2';
-import {doNotText,setAddressPreference,mergeOrders,moveOrderToBatch,requireCateringPhotos,alcoholReturns,detailCSVRows} from './field-tools.js?v=0.25.2';
-import {storedPhoto} from './photo-tools.js?v=0.25.2';
-import {BUSINESS_DEFAULTS,validateBusinessInputs} from './business-model.js?v=0.25.2';
-import {costLab,scenarioCSVRows} from './cost-lab.js?v=0.25.2';
-import {COST_DEFAULTS,costComparison,validateCostInputs} from './cost-model.js?v=0.25.2';
-import {visualReports} from './report-charts.js?v=0.25.2';
-import {recordPreparation,recordTasks} from './analytics.js?v=0.25.2';
-import {notificationStatus,enableNotifications,disableNotifications,syncNotifications,testNotification} from './push.js?v=0.25.2';
-import {openTicketScanner} from './scanner-ui.js?v=0.25.2';
-import {applySettingsDefaults,DEFAULT_SETTINGS,cateringDefaults} from './config.js?v=0.25.2';
-import {VERSION,checkForUpdates,reloadLatest,registerUpdates,startDriverUpdateChecks} from './updates.js?v=0.25.2';
-import {createDemoData,ensureDemoCurrentShift,ensureDemoAnalytics} from './demo.js?v=0.25.2';
-import {openDB,read,save,updateStored} from './storage.js?v=0.25.2';
-import {miles,reimbursement,mikeReport,mapsURL,csvCell,validateBackup,validateOdometers,CUSTOMER_MESSAGE,seattleAddress,scheduledInstant,scheduledStats,periodRange,paginate,shiftEndState,purgeCustomers,appendBatchOrder,correctionReason,needsColdItemConfirmation,navigationAddress,changeDeliveryAddress,validateShiftMileage,runsByKind,requiredYesNo,deleteFinalizedShift,deleteFinalizedShifts,prioritizeOngoing,reportDateRange,completeRuns,awaitingReturn,endRun,formatPhone,addressKey,reminderDue,TASK_GROUPS,taskLabels} from './domain.js?v=0.25.2';
+import {tipPeriod,dinnerTips,calculateOrderTips,addLateTip,editTicketTip,syncOrderTipTotals,tipCoverage,reviewTipPeriods} from './ticket-tips.js?v=0.25.3';
+import {heldForSchedule,setScheduleHold,recordDepartureOrder} from './workflow.js?v=0.25.3';
+import {cleanItems,itemsText,historicalItems,reportIssue,ISSUE_TYPES,operationalSummary,orderPlaced} from './order-care.js?v=0.25.3';
+import {dispatchConfig,createDispatchPair,pairingCode,disconnectDispatch,connectDispatchPush,dispatchCall,openDispatch,applyDispatch,dispatchSnapshot,pendingDriverReceipts,sealDispatchView,reconcileDispatchColors} from './dispatch.js?v=0.25.3';
+import {elapsedSeconds,elapsedLabel,delayDue,DELAY_MESSAGE,calculateTips,newTipCalculator,tipCalculatorKey} from './shift-tools.js?v=0.25.3';
+import {updateOilSchedule,oilRecord,oilMileage,oilStatus,recordOilChange,recordOilMileage,oilEmailStatus,checkOilEmail,syncOilEmail} from './oil.js?v=0.25.3';
+import {batchName,ensureBatchNames,applyBatchPriorities,priorityBatchOrder,scheduledDueSoon} from './batch-priority.js?v=0.25.3';
+import {canUndoRunStart,undoRunStart,activeRunForShift,annotateFieldTest,runKind,normalizeRunKinds,detachBatchOrder,assignOrders,finishRunEarly,confirmPhotoException,deliveryNotes,directionsURL,providerName,mapProvider} from './workflow.js?v=0.25.3';
+import {loadLocations,locationFor,locationStatus,nearbyPairs,suggestedOrder} from './local-route.js?v=0.25.3';
+import {shareCateringPhotos} from './catering-share.js?v=0.25.3';
+import {cloudScanStatus,disableCloudScan,enableCloudScan} from './cloud-scan.js?v=0.25.3';
+import {doNotText,setAddressPreference,mergeOrders,moveOrderToBatch,requireCateringPhotos,alcoholReturns,detailCSVRows} from './field-tools.js?v=0.25.3';
+import {storedPhoto} from './photo-tools.js?v=0.25.3';
+import {BUSINESS_DEFAULTS,validateBusinessInputs} from './business-model.js?v=0.25.3';
+import {costLab,scenarioCSVRows} from './cost-lab.js?v=0.25.3';
+import {COST_DEFAULTS,costComparison,validateCostInputs} from './cost-model.js?v=0.25.3';
+import {visualReports} from './report-charts.js?v=0.25.3';
+import {recordPreparation,recordTasks} from './analytics.js?v=0.25.3';
+import {notificationStatus,enableNotifications,disableNotifications,syncNotifications,testNotification} from './push.js?v=0.25.3';
+import {openTicketScanner} from './scanner-ui.js?v=0.25.3';
+import {applySettingsDefaults,DEFAULT_SETTINGS,cateringDefaults} from './config.js?v=0.25.3';
+import {VERSION,checkForUpdates,reloadLatest,registerUpdates,startDriverUpdateChecks} from './updates.js?v=0.25.3';
+import {createDemoData,ensureDemoCurrentShift,ensureDemoAnalytics} from './demo.js?v=0.25.3';
+import {openDB,read,save,updateStored} from './storage.js?v=0.25.3';
+import {miles,reimbursement,mikeReport,mapsURL,csvCell,validateBackup,validateOdometers,CUSTOMER_MESSAGE,seattleAddress,scheduledInstant,scheduledStats,periodRange,paginate,shiftEndState,purgeCustomers,appendBatchOrder,correctionReason,needsColdItemConfirmation,navigationAddress,changeDeliveryAddress,validateShiftMileage,runsByKind,requiredYesNo,deleteFinalizedShift,deleteFinalizedShifts,prioritizeOngoing,reportDateRange,completeRuns,awaitingReturn,endRun,formatPhone,addressKey,reminderDue,TASK_GROUPS,taskLabels} from './domain.js?v=0.25.3';
 const demoMode=new URLSearchParams(location.search).get('demo')==='1';
 let completedSectionOpen=false;try{completedSectionOpen=localStorage.getItem('dm-completed-section-'+(demoMode?'sample':'live'))==='open';}catch{}
 let reportPanel=demoMode&&new URLSearchParams(location.search).get('report')==='costs'?'costs':'charts',costAssumptions={...COST_DEFAULTS},businessAssumptions={...BUSINESS_DEFAULTS};
@@ -161,7 +161,23 @@ function dispatchMode(){return demoMode?'test':'live';}
 function dispatchBadge(d){return d.dispatchId?`<span class="badge dispatch-label dispatch-${esc(d.dispatchColor)}">From Mike · Addition ${d.dispatchAddition}</span>`:'';}
 function dispatchSettings(){const c=dispatchConfig(dispatchMode());return `<section class="card"><h2>Convey Dispatch</h2><p>${demoMode?'Test pairing: fictional orders go only to sample records.':'Live pairing: orders arrive Pending. Dispatch can mark them Ready when bagged.'}</p><p class="muted">One addition uses one color: orange, blue, purple, yellow. The sequence restarts at orange when no unfinished Mike additions remain, and at each new shift. Uncollected orders expire after 24 hours. Names and numbers are encrypted before transfer; dispatch alerts contain no customer details.</p>${c?.connected?'<p>Manager paired on this installation. Pair once; it stays connected across shifts.</p>':'<p>No manager is paired here.</p>'}<div class="actions"><button class="primary" data-action="dispatch-pair">${c?.connected?'Show pairing code':'Pair manager device'}</button>${c?.connected?'<button data-action="dispatch-check">Check for additions</button><button data-action="dispatch-push">Connect dispatch notifications</button><button data-action="dispatch-disconnect">Disconnect manager</button>':''}</div><p id="dispatch-status" class="muted">${esc(dispatchMessage)}</p><a class="button-link" href="manager.html" target="_blank" rel="noopener">Open manager screen</a><p class="muted">Test first on the Mac manager screen and iPhone sample mode. Pairing codes are private: anyone with a code can add orders until you disconnect them. Keep this phone’s backup current; pairing keys stay on the installation and are not included in backups.</p></section>`;}
 async function pairManager(){if(!cloudScanStatus().enabled&&!notificationStatus().enabled)return dialog('Connect dispatch on this device', '<p>Enter the driver setup code once. This connects the encrypted dispatch service without requesting camera or notification permission.</p><label for="dispatch-setup">Driver setup code</label><input id="dispatch-setup" name="code" type="password" autocomplete="off" required>',async f=>{await enableCloudScan(f.get('code'));await pairManager();},'Connect');const c=await createDispatchPair(dispatchMode());dialog('Pair Mike’s manager screen',`<p>${demoMode?'TEST':'LIVE'} pairing. Paste this private code into the manager screen on Mike’s phone or your Mac. It permits order additions and batch requests for unstarted Mike orders on this installation.</p><label for="dispatch-code">Private pairing code</label><textarea id="dispatch-code" readonly rows="4" spellcheck="false">${esc(pairingCode(c))}</textarea><button type="button" id="copy-dispatch-code">Copy pairing code</button><p class="muted">${demoMode?'Sample records only.':'Real shift records.'} Orders wait if no shift is active. Notifications use this installation’s existing lock-screen connection; connect it in Settings if needed.</p>`,null,'Save','Done');$('#copy-dispatch-code').onclick=async()=>{try{await navigator.clipboard.writeText($('#dispatch-code').value);$('#copy-dispatch-code').textContent='Copied';}catch{$('#dispatch-code').select();}};}
-async function receiveDispatch(manual=false){const c=dispatchConfig(dispatchMode());if(!c?.connected){if(manual)notify('Pair a manager first.');return;}if(dispatchBusy||busy||document.hidden)return;dispatchBusy=true;try{const response=await dispatchCall('inbox',{},c.driverToken);dispatchMessage=response.packets.length?`${response.packets.length} addition(s) waiting.`:'Connected · no additions waiting.';for(const packet of response.packets){if($('#modal').open||document.querySelector('.scanner-dialog[open]')||settingsEditing||busy)break;const payload=await openDispatch(c,packet);packet.pairId=c.id;if((['group','reorder','ready','cancel'].includes(payload.action)||payload.appendToBatch))packet.allowedDispatchIds=(await dispatchCall('status',{},c.driverToken)).packets.map(x=>x.id);if($('#modal').open||busy)break;busy=true;let result;try{state=await updateStored(v=>{result=applyDispatch(v,packet,payload,dispatchMode());applyBatchPriorities(v);completeRuns(v);});}finally{busy=false;}if(result.waiting){dispatchMessage='New orders are waiting. Start a shift to receive them automatically.';if(manual)notify(dispatchMessage);break;}await dispatchCall('ack',{id:packet.id},c.driverToken);dispatchMessage=result.rejected?result.rejected:result.ready?'Order marked ready.':result.reordered?'Mike’s route order received and applied.':result.grouped?'Mike’s batch request received and applied.':result.added?`Addition ${result.addition} received and saved.`:'Already saved · receipt confirmed.';if(result.canceled){render();notify('Dispatch canceled '+result.canceled+' unstarted order(s).');}if(result.notifyReady){render();notify('An order is ready for pickup.');}if(result.rejected)notify(result.rejected);if(result.reordered){render();notify('Mike’s route order applied. Scheduled priorities remain in effect.');}if(result.grouped){render();notify('Mike’s batch request applied.');}if(result.added){render();notify(`From Mike: ${result.added} order${result.added===1?'':'s'} added · Addition ${result.addition}.`);}}await syncDispatchView(c);if(manual)notify(dispatchMessage);}catch(e){dispatchMessage=e.message;if(manual)notify(e.message);}finally{dispatchBusy=false;const output=$('#dispatch-status');if(output)output.textContent=dispatchMessage;}}
+async function receiveDispatch(manual=false){const c=dispatchConfig(dispatchMode());if(!c?.connected){if(manual)notify('Pair a manager first.');return;}if(dispatchBusy||busy||document.hidden)return;dispatchBusy=true;try{const response=await dispatchCall('inbox',{},c.driverToken);dispatchMessage=response.packets.length?`${response.packets.length} addition(s) waiting.`:'Connected · no additions waiting.';for(const packet of response.packets){if($('#modal').open||document.querySelector('.scanner-dialog[open]')||settingsEditing||busy)break;const payload=await openDispatch(c,packet);packet.pairId=c.id;if((['group','reorder','ready','cancel'].includes(payload.action)||payload.appendToBatch))packet.allowedDispatchIds=(await dispatchCall('status',{},c.driverToken)).packets.map(x=>x.id);if($('#modal').open||busy)break;busy=true;let result;try{state=await updateStored(v=>{result=applyDispatch(v,packet,payload,dispatchMode());applyBatchPriorities(v);completeRuns(v);});}finally{busy=false;}if(result.waiting){dispatchMessage='New orders are waiting. Start a shift to receive them automatically.';if(manual)notify(dispatchMessage);break;}await dispatchCall('ack',{id:packet.id},c.driverToken);dispatchMessage=result.rejected?result.rejected:result.ready?'Order marked ready.':result.reordered?'Mike’s route order received and applied.':result.grouped?'Mike’s batch request received and applied.':result.added?`Addition ${result.addition} received and saved.`:'Already saved · receipt confirmed.';if(result.canceled){render();notify('Dispatch canceled '+result.canceled+' unstarted order(s).');}if(result.notifyReady){render();notify('An order is ready for pickup.');}if(result.rejected)notify(result.rejected);if(result.reordered){render();notify('Mike’s route order applied. Scheduled priorities remain in effect.');}if(result.grouped){render();notify('Mike’s batch request applied.');}if(result.added){render();notify(`From Mike: ${result.added} order${result.added===1?'':'s'} added · Addition ${result.addition}.`);}}await syncDispatchView(c);if(manual)notify(dispatchMessage);}catch(e){dispatchMessage=e.message;if(manual)notify(e.message);}finally{dispatchBusy=false;showDriverReceipt(c.id);const output=$('#dispatch-status');if(output)output.textContent=dispatchMessage;}}
+function showDriverReceipt(pairId){
+ const modal=$('#modal');
+ if(document.hidden||modal.open||document.querySelector('.scanner-dialog[open]')||settingsEditing||busy)return;
+ const waiting=pendingDriverReceipts(state,pairId);
+ if(!waiting.length)return;
+ const orders=waiting.filter(d=>d.dispatchId===waiting[0].dispatchId);
+ const ids=new Set(orders.map(d=>d.id));
+ dialog(orders.length===1?'New delivery from Dispatch':'New deliveries from Dispatch',
+  `<ul>${orders.map(d=>`<li><strong>${esc(d.name||'Delivery')}</strong>${d.ticket?' · #'+esc(d.ticket):''}<br>${esc(d.address)}</li>`).join('')}</ul><p>Dispatch will see your confirmation.</p>`,
+  ()=>mutate(v=>{
+   const at=now();
+   for(const d of pendingDriverReceipts(v,pairId))if(ids.has(d.id))d.driverConfirmedAt=at;
+  }),'Confirm receipt');
+ requireDialogConfirmation(modal);
+}
+
 setInterval(()=>{if(state)receiveDispatch();},8000);
 addEventListener('online',()=>{if(state)receiveDispatch();});document.addEventListener('visibilitychange',()=>{if(state&&!document.hidden)receiveDispatch();});navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='open-dispatch'){const requested=e.data.mode==='test';if(requested!==demoMode){location.href=requested?'?demo=1&notification=dispatch':'?notification=dispatch';return;}receiveDispatch(true);}});
 
@@ -234,9 +250,28 @@ function tipCoverageText(shiftId){const c=tipCoverage(state,shiftId);return `${c
 function measureReturnDock(){const gate=$('#return-gate'),nav=$('.nav');if(!gate)return;const fixed=nav&&getComputedStyle(nav).position==='fixed';document.documentElement.style.setProperty('--return-nav-height',fixed?Math.ceil(nav.getBoundingClientRect().height)+'px':'0px');document.documentElement.style.setProperty('--return-dock-height',Math.ceil(gate.getBoundingClientRect().height)+'px');}
 addEventListener('resize',measureReturnDock);
 
+function requireDialogConfirmation(modal){
+ modal.querySelector('[data-close]').remove();
+ modal.setAttribute('closedby','none');
+ const preventCancel=e=>e.preventDefault();
+ const preventEscape=e=>{
+  if(e.key!=='Escape')return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+ };
+ modal.addEventListener('cancel',preventCancel);
+ modal.addEventListener('keydown',preventEscape,true);
+ modal.addEventListener('close',()=>{
+  modal.removeAttribute('closedby');
+  modal.removeEventListener('cancel',preventCancel);
+  modal.removeEventListener('keydown',preventEscape,true);
+ },{once:true});
+}
+
 function requiredUpdatePrompt(retry){
  dialog('Convey needs an update', '<p>A newer version is ready. Update Convey before continuing.</p><p>Your saved shifts and deliveries will stay on this phone.</p>',async()=>{if(await checkForUpdates())reloadLatest();else location.reload();},'Check for updates');
- const modal=$('#modal');modal.querySelector('[data-close]').remove();modal.setAttribute('closedby','none');const preventCancel=e=>e.preventDefault(),preventEscape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}};modal.addEventListener('cancel',preventCancel);modal.addEventListener('keydown',preventEscape,true);modal.addEventListener('close',()=>{modal.removeAttribute('closedby');modal.removeEventListener('cancel',preventCancel);modal.removeEventListener('keydown',preventEscape,true);},{once:true});
+ const modal=$('#modal');
+ requireDialogConfirmation(modal);
  const offline=()=>{if(!navigator.onLine){window.removeEventListener('offline',offline);modal.close();retry();}};
  window.addEventListener('offline',offline,{once:true});modal.addEventListener('close',()=>window.removeEventListener('offline',offline),{once:true});
 }
