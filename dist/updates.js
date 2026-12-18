@@ -1,4 +1,4 @@
-export const VERSION='0.25.4';
+export const VERSION='0.25.5';
 export async function checkForUpdates(){
  if(!navigator.onLine)throw Error('Connect to the internet to check for updates.');
  const response=await fetch(new URL(`version.json?check=${Date.now()}`,location.href),{cache:'no-store',signal:AbortSignal.timeout(10000)});

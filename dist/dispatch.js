@@ -1,8 +1,8 @@
-import {appendDispatchTarget,cancelDispatchedOrders} from './dispatch-tools.js?v=0.25.4';
-import {taskLabels,miles,awaitingReturn} from './domain.js?v=0.25.4';
-import {cleanItems} from './order-care.js?v=0.25.4';
-import {cloudScanToken} from './cloud-scan.js?v=0.25.4';
-import {scannerDeviceToken} from './push.js?v=0.25.4';
+import {appendDispatchTarget,cancelDispatchedOrders} from './dispatch-tools.js?v=0.25.5';
+import {taskLabels,miles,awaitingReturn} from './domain.js?v=0.25.5';
+import {cleanItems} from './order-care.js?v=0.25.5';
+import {cloudScanToken} from './cloud-scan.js?v=0.25.5';
+import {scannerDeviceToken} from './push.js?v=0.25.5';
 const API='https://delivery-manager-reminders.tonykevinjr.workers.dev';
 const hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 const b64=bytes=>btoa(String.fromCharCode(...bytes));const un64=text=>Uint8Array.from(atob(text),x=>x.charCodeAt(0));
@@ -63,5 +63,5 @@ function markDispatchedReady(state,shift,packet,command,at){
  if(invalid){const message='Readiness not changed: an order is missing, belongs to another driver, or has started.';state.dispatchCommandResults[packet.id]={id:packet.id,outcome:'rejected',message,at};return {rejected:message};}
  let changed=0;for(const d of orders)if(d.status==='pending'){d.status='ready';d.readyAt=Number.isFinite(packet.created_at)&&packet.created_at<=Date.parse(at)?new Date(Math.max(packet.created_at,Date.parse(d.enteredAt))).toISOString():at;d.readySource='dispatch-manual';if(command.hold&&d.scheduledAt){d.scheduleHold=true;d.scheduleHeldAt=at;}d.events??=[];d.events.push({type:'status-changed',from:'pending',to:'ready',at:d.readyAt,source:'dispatch'});changed++;}
  state.dispatchCommandResults[packet.id]={id:packet.id,outcome:'ready',message:'Readiness updated on the driver’s app.',at};
- return {ready:changed,notifyReady:changed>0&&orders.some(d=>!d.scheduleHold)&&!state.runs.some(r=>r.shiftId===shift.id&&r.status==='active')};
+ return {ready:changed,notifyReady:changed>0};
 }
