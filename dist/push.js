@@ -19,6 +19,29 @@ export async function enableNotifications(code,state){
  await call('/register',{code,token,subscription:subscription.toJSON()},null);
  config={enabled:true,token,revision:config?.revision||0,lastSignature:null};lastError='';persist();await syncNotifications(state,true);
 }
+export async function reconnectNotifications(state){
+ const unsupported=notificationSupport();
+ if(unsupported)throw Error(unsupported);
+ if(!config?.enabled)throw Error('Enable lock-screen reminders first.');
+ if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in your phone Settings.');
+ const registration=await navigator.serviceWorker.ready;
+ const response=await fetch(API+'/config',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error('Could not connect to the reminder service.');
+ const {publicKey}=await response.json();
+ const previous=await registration.pushManager.getSubscription();
+ if(previous)await previous.unsubscribe();
+ const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(publicKey)});
+ await call('/refresh-subscription',{subscription:subscription.toJSON()});
+ config.lastSignature=null;
+ lastError='';
+ persist();
+ await syncNotifications(state,true);
+}
+export async function showPhoneNotificationTest(){
+ if(notificationSupport()||Notification.permission!=='granted')throw Error('Allow notifications in your phone Settings first.');
+ const registration=await navigator.serviceWorker.ready;
+ await registration.showNotification('Convey phone test',{body:'This notification was displayed directly by your phone.',tag:'convey-phone-test'});
+}
 export function syncNotifications(state,force=false){
  if(!config)return Promise.resolve();
  const shift=state.shifts.find(s=>s.status==='active'),run=state.runs?.find(r=>r.shiftId===shift?.id&&r.status==='active'&&r.completionKind==='awaiting-return'),desired=config.enabled?{startedAt:shift?.startedAt||null,snoozeUntil:shift?.reminderAfter||null,runCompletedAt:run?.completedAt||null}:{disable:true},signature=JSON.stringify(desired);

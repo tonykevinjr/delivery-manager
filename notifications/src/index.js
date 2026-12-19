@@ -7,7 +7,7 @@ const APP='https://tonykevinjr.github.io/delivery-manager/';
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 export async function sendPush(row,env,test=false){
- const subscription=JSON.parse(row.subscription),payload=await buildPushPayload({data:JSON.stringify(row.dispatch?{kind:'dispatch',noticeId:row.notice==='ready'?row.id:null,title:row.notice==='ready'?'An order is ready':'Dispatch update from Mike',body:row.notice==='ready'?'An order has been marked ready. Open Convey to check it.':'Open Convey to receive Mike’s update.',url:APP+(row.mode==='test'?'?demo=1&notification=dispatch':'?notification=dispatch'),test:false}: {kind:row.runReminder?'run':'eos',title:test?'Convey test':row.runReminder?'Back at the restaurant?':'Remember to finish your shift',body:test?'Lock-screen reminders are connected.':row.runReminder?'Your deliveries are complete. When you’re back, open Convey and tap End Run.':'Record your ending mileage and prepare Mike’s report. Still working? Open the app to snooze.',url:APP+'?notification='+(row.runReminder?'run':'eos'),test}),options:{ttl:row.runReminder?60:900}},subscription,{subject:APP,publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY});
+ const subscription=JSON.parse(row.subscription),payload=await buildPushPayload({data:JSON.stringify(row.dispatch?{kind:'dispatch',noticeId:row.notice==='ready'?row.id:null,title:row.notice==='ready'?'An order is ready':'Dispatch update from Mike',body:row.notice==='ready'?'An order has been marked ready. Open Convey to check it.':'Open Convey to receive Mike’s update.',url:APP+(row.mode==='test'?'?demo=1&notification=dispatch':'?notification=dispatch'),test:false}: {kind:row.runReminder?'run':'eos',title:test?'Convey test':row.runReminder?'Back at the restaurant?':'Remember to finish your shift',body:test?'Lock-screen reminders are connected.':row.runReminder?'Your deliveries are complete. When you’re back, open Convey and tap End Run.':'Record your ending mileage and prepare Mike’s report. Still working? Open the app to snooze.',url:APP+'?notification='+(row.runReminder?'run':'eos'),test}),options:{ttl:row.runReminder?60:900,...(test||row.notice==='ready'?{urgency:'high'}:{})}},subscription,{subject:APP,publicKey:env.VAPID_PUBLIC_KEY,privateKey:env.VAPID_PRIVATE_KEY});
  const response=await fetch(subscription.endpoint,{...payload,redirect:'manual',signal:AbortSignal.timeout(15000)});return response.status;
 }
 export async function scheduled(env,at=Date.now(),sender=sendPush){
@@ -60,6 +60,11 @@ export async function route(request,env){
  }
  const token=request.headers.get('Authorization')?.replace(/^Bearer /,'');if(!/^[a-f0-9]{64}$/.test(token||''))return json({error:'Enable notifications again in Settings.'},401);
  const row=await env.DB.prepare('SELECT * FROM devices WHERE token_hash=?').bind(await hash(token)).first();if(!row)return json({error:'Enable notifications again in Settings.'},401);
+ if(url.pathname==='/refresh-subscription'){
+  const subscription=safeSubscription(body.subscription);
+  await env.DB.prepare('UPDATE devices SET subscription=?,updated_at=? WHERE id=?').bind(JSON.stringify(subscription),at,row.id).run();
+  return json({ok:true});
+ }
  if(url.pathname==='/disable'){await env.DB.prepare('DELETE FROM devices WHERE id=?').bind(row.id).run();return json({ok:true});}
  if(url.pathname==='/run'){
   if(!Number.isSafeInteger(body.revision)||body.revision<1)return json({error:'Invalid run revision.'},400);

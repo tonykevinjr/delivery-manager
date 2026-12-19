@@ -22,3 +22,14 @@ test('run reminders repeat at 10/25/45 minutes, survive EOS updates, and cancel 
 test('run cancellation during a claimed send prevents repeat scheduling and stale jobs expire',async()=>{const e=env(),token=await register(e),now=Date.now(),completedAt=new Date(now).toISOString();await worker.fetch(request('/run',{revision:1,completedAt},token),e);await scheduled(e,now+600000,async()=>{await worker.fetch(request('/run',{revision:2,completedAt:null},token),e);return 201;});let row=await e.DB.prepare('SELECT * FROM devices').first();assert.equal(row.run_due_at,null);assert.equal(row.run_revision,2);await worker.fetch(request('/run',{revision:3,completedAt},token),e);let sends=0;await scheduled(e,now+3*3600000,async()=>{sends++;return 201;});assert.equal(sends,0);});
 
 test('return pushes have a short expiry to avoid delayed reminders long after return',async()=>{const e=env(),keys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),jwk=await crypto.subtle.exportKey('jwk',keys.privateKey);e.VAPID_PUBLIC_KEY=Buffer.from(await crypto.subtle.exportKey('raw',keys.publicKey)).toString('base64url');e.VAPID_PRIVATE_KEY=jwk.d;const old=globalThis.fetch;let sent;try{globalThis.fetch=async(url,opts)=>{sent=opts;return new Response(null,{status:201});};await sendPush({runReminder:true,subscription:JSON.stringify(await subscription())},e);assert.equal(new Headers(sent.headers).get('TTL'),'60');}finally{globalThis.fetch=old;}});
+
+test('authenticated notification refresh replaces only the existing subscription',async()=>{
+ const e=env(),token=await register(e);
+ const replacement=await subscription();
+ replacement.endpoint='https://web.push.apple.com/refreshed-test-only';
+ assert.equal((await worker.fetch(request('/refresh-subscription',{subscription:replacement},'b'.repeat(64)),e)).status,401);
+ assert.equal((await worker.fetch(request('/refresh-subscription',{subscription:replacement},token),e)).status,200);
+ const row=await e.DB.prepare('SELECT subscription FROM devices').first();
+ assert.equal(JSON.parse(row.subscription).endpoint,replacement.endpoint);
+ assert.equal((await e.DB.prepare('SELECT count(*) AS n FROM devices').first()).n,1);
+});
